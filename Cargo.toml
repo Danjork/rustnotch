@@ -1,0 +1,9 @@
+[package]
+name = "rustnotch"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+gtk4 = "0.11"
+gtk4-layer-shell = "0.9"
+sysinfo = "0.40.5"

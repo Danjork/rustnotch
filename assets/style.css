@@ -1,0 +1,76 @@
+
+window {
+    background: transparent;
+}
+
+.notch {
+    background: #080808;
+    color: #ffffff;
+    border-radius: 0 0 24px 24px;
+    padding: 8px 18px;
+}
+
+.header {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 4px;
+}
+
+.header:hover {
+    background: #181818;
+    border-radius: 12px;
+}
+
+label {
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.status {
+    color: #4ade80;
+}
+
+.normal {
+    color: #4ade80;
+}
+
+.warning {
+    color: #facc15;
+}
+
+.critical {
+    color: #ef4444;
+}
+
+.muted {
+    color: #92929c;
+    font-size: 11px;
+}
+
+.section-title {
+    font-size: 16px;
+    color: #ffffff;
+}
+
+.details {
+    padding: 14px 6px;
+}
+
+progressbar trough {
+    background: #27272a;
+    border-radius: 8px;
+    min-height: 7px;
+    border: none;
+}
+
+progressbar progress {
+    background: #4ade80;
+    border-radius: 8px;
+    min-height: 7px;
+    border: none;
+}
+
+.ram progress {
+    background: #60a5fa;
+}
