@@ -1,4 +1,31 @@
-# RustNotch
+
+<p align="center">
+  <img src="assets/branding/logo.svg"
+       alt="RustNotch Logo"
+       width="350">
+</p>
+
+<h1 align="center">RustNotch</h1>
+
+<p align="center">
+  Native Linux Dynamic Notch
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white">
+  <img src="https://img.shields.io/badge/Fedora-294172?style=for-the-badge&logo=fedora&logoColor=white">
+  <img src="https://img.shields.io/badge/GTK4-4A86CF?style=for-the-badge">
+  <img src="https://img.shields.io/badge/Wayland-FFBC00?style=for-the-badge">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/v/release/Danjork/rustnotch">
+  <img src="https://img.shields.io/github/stars/Danjork/rustnotch">
+  <img src="https://img.shields.io/github/last-commit/Danjork/rustnotch">
+</p>
+
+<hr>
+
 
 Native dynamic notch for Linux, built with **Rust**, **GTK4**, and **Wayland**.
 
