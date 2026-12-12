@@ -78,6 +78,11 @@ RustNotch is currently in active development.
 ```text
 rustnotch/
 ├── assets/
+│   ├── branding/
+│   │   └── logo.svg
+│   ├── screenshots/
+│   │   ├── collapsed.png
+│   │   └── expanded.png
 │   └── style.css
 ├── src/
 │   ├── services/
@@ -88,3 +93,75 @@ rustnotch/
 ├── Cargo.lock
 ├── Cargo.toml
 └── README.md
+```
+
+## Installation
+
+### Fedora Linux
+
+Install the required system dependencies:
+
+```bash
+sudo dnf install gcc git gtk4-devel gtk4-layer-shell-devel pkgconf-pkg-config
+```
+
+With Rust and Cargo installed, clone and run the project:
+
+```bash
+git clone https://github.com/Danjork/rustnotch.git
+cd rustnotch
+cargo run
+```
+
+A Wayland compositor supporting Layer Shell is required.
+
+## Tested Environment
+
+- Fedora 45
+- KDE Plasma
+- Wayland
+- Rust 1.100.1
+- GTK4 4.24.2
+
+## Screenshots
+
+### Collapsed Mode
+
+<p align="center">
+  <img src="assets/screenshots/collapsed.png" alt="RustNotch Collapsed Mode">
+</p>
+
+### Expanded Mode
+
+<p align="center">
+  <img src="assets/screenshots/expanded.png" alt="RustNotch System Monitor">
+</p>
+
+## Roadmap
+
+- [x] Wayland integration
+- [x] CPU monitoring
+- [x] RAM monitoring
+- [x] Dynamic expansion
+- [ ] CPU temperature
+- [ ] Disk monitoring
+- [ ] Battery monitoring
+- [ ] Multimedia controls
+- [ ] Network monitoring
+- [ ] Docker integration
+- [ ] Remote server monitoring
+- [ ] Notifications
+- [ ] Custom themes
+- [ ] RPM packaging
+
+## Project Vision
+
+RustNotch aims to become a native Linux desktop hub for developers, system administrators and infrastructure engineers.
+
+## Author
+
+Developed by [Danjork](https://github.com/Danjork).
+
+## License
+
+License pending.
