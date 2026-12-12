@@ -137,3 +137,54 @@ progressbar progress {
     border-radius: 8px;
     min-height: 8px;
 }
+
+
+/* Power Monitor */
+
+.battery-level {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.battery trough {
+    background: #27272a;
+    border-radius: 8px;
+    min-height: 10px;
+}
+
+.battery progress {
+    background: #4ade80;
+    border-radius: 8px;
+    min-height: 10px;
+}
+
+.uptime {
+    color: #60a5fa;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+separator {
+    background: #292929;
+    margin: 6px 0;
+}
+
+/* Navigation adjustment */
+
+.navigation button {
+    padding: 7px 15px;
+}
+
+/* Battery status colors */
+
+.battery-level.normal {
+    color: #4ade80;
+}
+
+.battery-level.warning {
+    color: #facc15;
+}
+
+.battery-level.critical {
+    color: #ef4444;
+}

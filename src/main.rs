@@ -8,10 +8,10 @@ use gtk4::{
 
 use gtk4_layer_shell::{Edge, Layer, LayerShell};
 
+use services::power::PowerMonitor;
 use services::storage::StorageMonitor;
 use services::system::SystemMonitor;
 use services::temperature::TemperatureMonitor;
-
 fn main() {
     let app = Application::builder()
         .application_id("dev.rustnotch.app")
@@ -166,6 +166,58 @@ fn build_ui(app: &Application) {
     storage_panel.append(&disk_capacity);
     storage_panel.append(&disk_available);
 
+    // Panel de energía.
+    let power_panel = GtkBox::new(Orientation::Vertical, 10);
+
+    power_panel.add_css_class("details");
+
+    let power_title = Label::new(Some("Power Monitor"));
+
+    power_title.add_css_class("section-title");
+    power_title.set_xalign(0.0);
+
+    // Información de batería.
+    let battery_name = Label::new(Some("Detectando batería..."));
+
+    battery_name.add_css_class("muted");
+    battery_name.set_xalign(0.0);
+
+    let battery_level = Label::new(Some("--%"));
+    battery_level.add_css_class("battery-level");
+    battery_level.set_xalign(0.0);
+
+    let battery_bar = ProgressBar::new();
+
+    battery_bar.add_css_class("battery");
+    battery_bar.set_hexpand(true);
+
+    let battery_status = Label::new(Some("Estado: --"));
+
+    battery_status.set_xalign(0.0);
+
+    // Separador.
+    let separator = gtk4::Separator::new(Orientation::Horizontal);
+
+    // Tiempo de actividad.
+    let uptime_title = Label::new(Some("Tiempo de actividad"));
+
+    uptime_title.set_xalign(0.0);
+
+    let uptime_label = Label::new(Some("--"));
+
+    uptime_label.add_css_class("uptime");
+    uptime_label.set_xalign(0.0);
+
+    // Agregar componentes.
+    power_panel.append(&power_title);
+    power_panel.append(&battery_name);
+    power_panel.append(&battery_level);
+    power_panel.append(&battery_bar);
+    power_panel.append(&battery_status);
+    power_panel.append(&separator);
+    power_panel.append(&uptime_title);
+    power_panel.append(&uptime_label);
+
     // Navegación entre paneles.
     let stack = Stack::new();
 
@@ -177,6 +229,8 @@ fn build_ui(app: &Application) {
     stack.add_titled(&details, Some("system"), "Sistema");
 
     stack.add_titled(&storage_panel, Some("storage"), "Discos");
+
+    stack.add_titled(&power_panel, Some("power"), "Energía");
 
     // Selector de pestañas.
     let switcher = StackSwitcher::new();
@@ -236,6 +290,62 @@ fn build_ui(app: &Application) {
     // Actualización cada segundo.
     glib::timeout_add_seconds_local(1, move || {
         let metrics = monitor.refresh();
+
+        // Actualizar batería cada 5 segundos.
+        if storage_counter == 0 {
+            match PowerMonitor::battery() {
+                Some(battery) => {
+                    battery_name.set_text(&format!("Batería · {}", battery.name));
+
+                    match battery.percentage {
+                        Some(level) => {
+                            battery_level.set_text(&format!("{}%", level));
+
+                            battery_bar.set_fraction(level as f64 / 100.0);
+
+                            update_battery_color(&battery_level, level);
+                        }
+
+                        None => {
+                            battery_level.set_text("--%");
+                            battery_bar.set_fraction(0.0);
+                            clear_battery_color(&battery_level);
+                        }
+                    }
+
+                    let status = match battery.status.as_str() {
+                        "Charging" => "Cargando",
+                        "Discharging" => "Descargando",
+                        "Full" => "Carga completa",
+                        "Not charging" => "Sin cargar",
+                        _ => "Desconocido",
+                    };
+
+                    battery_status.set_text(&format!("Estado: {}", status));
+                }
+
+                None => {
+                    battery_name.set_text("Batería no detectada");
+
+                    battery_level.set_text("--%");
+                    battery_bar.set_fraction(0.0);
+                    battery_status.set_text("Estado: no disponible");
+
+                    clear_battery_color(&battery_level);
+                }
+            }
+        }
+
+        // Actualizar tiempo de actividad.
+        match PowerMonitor::uptime() {
+            Some(seconds) => {
+                uptime_label.set_text(&PowerMonitor::format_uptime(seconds));
+            }
+
+            None => {
+                uptime_label.set_text("No disponible");
+            }
+        }
 
         // Actualizar almacenamiento cada 5 segundos.
         if storage_counter % 5 == 0 {
@@ -375,5 +485,23 @@ fn update_temperature_color(label: &Label, temp: f32) {
         label.add_css_class("temp-warm");
     } else {
         label.add_css_class("temp-normal");
+    }
+}
+
+fn clear_battery_color(label: &Label) {
+    label.remove_css_class("normal");
+    label.remove_css_class("warning");
+    label.remove_css_class("critical");
+}
+
+fn update_battery_color(label: &Label, level: u8) {
+    clear_battery_color(label);
+
+    if level <= 15 {
+        label.add_css_class("critical");
+    } else if level <= 35 {
+        label.add_css_class("warning");
+    } else {
+        label.add_css_class("normal");
     }
 }
