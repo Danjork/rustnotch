@@ -9,6 +9,7 @@ use gtk4::{
 use gtk4_layer_shell::{Edge, Layer, LayerShell};
 
 use services::system::SystemMonitor;
+use services::temperature::TemperatureMonitor;
 
 fn main() {
     let app = Application::builder()
@@ -52,13 +53,18 @@ fn build_ui(app: &Application) {
     status.add_css_class("status");
 
     let cpu_label = Label::new(Some("CPU --%"));
+
     let ram_label = Label::new(Some("RAM --%"));
+
+    let temp_label = Label::new(Some("--°C"));
+    temp_label.add_css_class("temperature");
 
     let arrow = Label::new(Some("⌄"));
 
     header.append(&status);
     header.append(&cpu_label);
     header.append(&ram_label);
+    header.append(&temp_label);
     header.append(&arrow);
 
     let toggle = Button::new();
@@ -106,6 +112,13 @@ fn build_ui(app: &Application) {
     details.append(&ram_bar);
     details.append(&ram_capacity);
 
+    let temp_detail = Label::new(Some("Temperatura CPU: -- °C"));
+
+    temp_detail.set_xalign(0.0);
+    temp_detail.add_css_class("temperature");
+
+    details.append(&temp_detail);
+
     let footer = Label::new(Some("Fedora · RustNotch v0.2.0"));
 
     footer.add_css_class("muted");
@@ -137,9 +150,34 @@ fn build_ui(app: &Application) {
     // Servicio de monitorización.
     let mut monitor = SystemMonitor::new();
 
+    let mut temperature_monitor = TemperatureMonitor::new();
+
     // Actualización cada segundo.
     glib::timeout_add_seconds_local(1, move || {
         let metrics = monitor.refresh();
+
+        match temperature_monitor.cpu_temperature() {
+            Some(temp) => {
+                temp_label.set_text(&format!("{:.0}°C", temp));
+
+                temp_detail.set_text(&format!("Temperatura CPU: {:.1} °C", temp));
+
+                update_temperature_color(&temp_label, temp);
+                update_temperature_color(&temp_detail, temp);
+            }
+
+            None => {
+                temp_label.set_text("--°C");
+                temp_detail.set_text("Temperatura CPU: no disponible");
+
+                for label in [&temp_label, &temp_detail] {
+                    label.remove_css_class("temp-normal");
+                    label.remove_css_class("temp-warm");
+                    label.remove_css_class("temp-hot");
+                    label.remove_css_class("temp-critical");
+                }
+            }
+        }
 
         cpu_label.set_text(&format!("CPU {:.0}%", metrics.cpu_usage));
 
@@ -192,5 +230,22 @@ fn update_color(label: &Label, value: f64) {
         label.add_css_class("warning");
     } else {
         label.add_css_class("normal");
+    }
+}
+
+fn update_temperature_color(label: &Label, temp: f32) {
+    label.remove_css_class("temp-normal");
+    label.remove_css_class("temp-warm");
+    label.remove_css_class("temp-hot");
+    label.remove_css_class("temp-critical");
+
+    if temp >= 90.0 {
+        label.add_css_class("temp-critical");
+    } else if temp >= 80.0 {
+        label.add_css_class("temp-hot");
+    } else if temp >= 65.0 {
+        label.add_css_class("temp-warm");
+    } else {
+        label.add_css_class("temp-normal");
     }
 }

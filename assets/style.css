@@ -74,3 +74,24 @@ progressbar progress {
 .ram progress {
     background: #60a5fa;
 }
+
+.temperature {
+    font-weight: bold;
+    color: #92929c;
+}
+
+.temp-normal {
+    color: #4ade80;
+}
+
+.temp-warm {
+    color: #facc15;
+}
+
+.temp-hot {
+    color: #f97316;
+}
+
+.temp-critical {
+    color: #ef4444;
+}
