@@ -3,11 +3,12 @@ mod services;
 use gtk4::prelude::*;
 use gtk4::{
     Application, ApplicationWindow, Box as GtkBox, Button, CssProvider, Label, Orientation,
-    ProgressBar, Revealer, RevealerTransitionType, glib,
+    ProgressBar, Revealer, RevealerTransitionType, Stack, StackSwitcher, StackTransitionType, glib,
 };
 
 use gtk4_layer_shell::{Edge, Layer, LayerShell};
 
+use services::storage::StorageMonitor;
 use services::system::SystemMonitor;
 use services::temperature::TemperatureMonitor;
 
@@ -123,7 +124,76 @@ fn build_ui(app: &Application) {
 
     footer.add_css_class("muted");
 
-    details.append(&footer);
+    // Panel de almacenamiento.
+    let storage_panel = GtkBox::new(Orientation::Vertical, 10);
+
+    storage_panel.add_css_class("details");
+
+    let storage_title = Label::new(Some("Storage Monitor"));
+
+    storage_title.add_css_class("section-title");
+    storage_title.set_xalign(0.0);
+
+    let disk_name = Label::new(Some("Detectando almacenamiento..."));
+
+    disk_name.set_xalign(0.0);
+
+    let disk_info = Label::new(Some("--"));
+    disk_info.add_css_class("muted");
+    disk_info.set_xalign(0.0);
+
+    let disk_usage = Label::new(Some("Ocupación: --%"));
+    disk_usage.set_xalign(0.0);
+
+    let disk_bar = ProgressBar::new();
+    disk_bar.add_css_class("disk");
+    disk_bar.set_hexpand(true);
+
+    let disk_capacity = Label::new(Some("-- GiB"));
+    disk_capacity.add_css_class("muted");
+    disk_capacity.set_xalign(0.0);
+
+    let disk_available = Label::new(Some("Disponible: -- GiB"));
+
+    disk_available.add_css_class("normal");
+    disk_available.set_xalign(0.0);
+
+    storage_panel.append(&storage_title);
+    storage_panel.append(&disk_name);
+    storage_panel.append(&disk_info);
+    storage_panel.append(&disk_usage);
+    storage_panel.append(&disk_bar);
+    storage_panel.append(&disk_capacity);
+    storage_panel.append(&disk_available);
+
+    // Navegación entre paneles.
+    let stack = Stack::new();
+
+    stack.set_transition_type(StackTransitionType::Crossfade);
+
+    stack.set_transition_duration(200);
+    stack.set_vhomogeneous(false);
+
+    stack.add_titled(&details, Some("system"), "Sistema");
+
+    stack.add_titled(&storage_panel, Some("storage"), "Discos");
+
+    // Selector de pestañas.
+    let switcher = StackSwitcher::new();
+
+    switcher.set_stack(Some(&stack));
+    switcher.add_css_class("navigation");
+    switcher.set_halign(gtk4::Align::Center);
+
+    // Contenedor de los paneles.
+    let expanded_panel = GtkBox::new(Orientation::Vertical, 8);
+
+    expanded_panel.append(&switcher);
+    expanded_panel.append(&stack);
+
+    footer.set_text("Fedora · RustNotch v0.3.0-dev");
+
+    expanded_panel.append(&footer);
 
     // Animación de expansión.
     let revealer = Revealer::new();
@@ -131,7 +201,7 @@ fn build_ui(app: &Application) {
     revealer.set_transition_type(RevealerTransitionType::SlideDown);
 
     revealer.set_transition_duration(250);
-    revealer.set_child(Some(&details));
+    revealer.set_child(Some(&expanded_panel));
     revealer.set_reveal_child(false);
 
     container.append(&revealer);
@@ -152,9 +222,67 @@ fn build_ui(app: &Application) {
 
     let mut temperature_monitor = TemperatureMonitor::new();
 
+    let mut storage_monitor = match StorageMonitor::new() {
+        Ok(monitor) => Some(monitor),
+
+        Err(error) => {
+            eprintln!("Error de almacenamiento: {error}");
+            None
+        }
+    };
+
+    let mut storage_counter: u32 = 0;
+
     // Actualización cada segundo.
     glib::timeout_add_seconds_local(1, move || {
         let metrics = monitor.refresh();
+
+        // Actualizar almacenamiento cada 5 segundos.
+        if storage_counter % 5 == 0 {
+            let root_disk = storage_monitor.as_mut().and_then(|storage| {
+                storage
+                    .refresh()
+                    .into_iter()
+                    .find(|disk| disk.mount_point == "/")
+            });
+
+            match root_disk {
+                Some(disk) => {
+                    disk_name.set_text("Almacenamiento principal");
+
+                    disk_info.set_text(&format!("{} · {}", disk.name, disk.file_system));
+
+                    disk_usage.set_text(&format!("Ocupación: {:.1}%", disk.usage_percent));
+
+                    disk_bar.set_fraction((disk.usage_percent / 100.0).clamp(0.0, 1.0));
+
+                    disk_capacity.set_text(&format!(
+                        "{:.2} GiB / {:.2} GiB",
+                        disk.used_gb, disk.total_gb
+                    ));
+
+                    disk_available.set_text(&format!("Disponible: {:.2} GiB", disk.available_gb));
+
+                    update_color(&disk_usage, disk.usage_percent);
+                }
+
+                None => {
+                    disk_name.set_text("Almacenamiento no disponible");
+
+                    disk_info.set_text("--");
+                    disk_usage.set_text("Ocupación: --%");
+                    disk_capacity.set_text("-- GiB");
+                    disk_available.set_text("Disponible: -- GiB");
+                    disk_bar.set_fraction(0.0);
+
+                    disk_usage.remove_css_class("normal");
+                    disk_usage.remove_css_class("warning");
+                    disk_usage.remove_css_class("critical");
+                }
+            }
+        }
+
+        storage_counter = (storage_counter + 1) % 5;
 
         match temperature_monitor.cpu_temperature() {
             Some(temp) => {

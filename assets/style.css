@@ -95,3 +95,45 @@ progressbar progress {
 .temp-critical {
     color: #ef4444;
 }
+
+
+/* Navigation */
+
+.navigation {
+    background: #171717;
+    border-radius: 12px;
+    padding: 3px;
+}
+
+.navigation button {
+    background: transparent;
+    color: #92929c;
+    border: none;
+    border-radius: 9px;
+    box-shadow: none;
+    padding: 7px 24px;
+}
+
+.navigation button:hover {
+    background: #252525;
+    color: #ffffff;
+}
+
+.navigation button:checked {
+    background: #343434;
+    color: #ffffff;
+}
+
+/* Storage */
+
+.disk trough {
+    background: #27272a;
+    border-radius: 8px;
+    min-height: 8px;
+}
+
+.disk progress {
+    background: #60a5fa;
+    border-radius: 8px;
+    min-height: 8px;
+}
